@@ -10,7 +10,7 @@ Now the VM can be created. Once this has been done, the next step is to open the
 ![image9](https://user-images.githubusercontent.com/43098560/206504004-d50a9e02-3b85-4928-8486-35fdde7cf758.png)
 
 ## Step 2: Docker and SGX
-If the port is enabled, you connect to the VM via SSH. To prepare the VM for PortainerCC and remote attestation, [Docker](https://docs.docker.com/desktop/install/linux-install/) and [Intel-SGX including DCAP](https://download.01.org/intel-sgx/latest/dcap-latest/linux/docs/Intel_SGX_SW_Installation_Guide_for_Linux.pdf) must be installed. 
+If the port is enabled, you connect to the VM via SSH. To prepare the VM for PortainerCC and remote attestation, [Docker](https://docs.docker.com/desktop/install/linux-install/) and [Intel-SGX including DCAP](https://download.01.org/intel-sgx/latest/dcap-latest/linux/docs/Intel_SGX_SW_Installation_Guide_for_Linux.pdf) must be installed (<b>IMPORTANT</b>: If the installation does not work, try changing the repo name from ``intelsgx`` to ``intel-sgx`` (with a hyphen)). 
 
 Furthermore, a Provisional Certification Caching Service (PCCS) is needed so that the coordinator can retrieve PCK certificates for remote attestation. The PCCS requires an [API key for Intel's Provisioning Certificate Service (PCS) API](https://api.portal.trustedservices.intel.com/provisioning-certification). The PCCS can be [started as a Docker container](https://docs.edgeless.systems/ego/reference/attest#set-up-the-pccs) by specifying the PCS API key.
 
