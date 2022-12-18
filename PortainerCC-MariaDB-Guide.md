@@ -31,6 +31,7 @@ The next step is to add the Azure VM as an environment to PortainerCC. To do thi
 
 The customized command must now be executed in the Azure VM. This will cause a PortainerCC agent image to be loaded and executed, which will handle the communication to PortainerCC Server.
 Once the command has been executed in the VM, the creation of an environment in PortainerCC Server can continue. The name can be any, in the "Environment Address" field the public IP address of the Azure VM together with port ``9001`` must be entered (e.g. ``10.0.0.10:9001``). After clicking "connect", the Azure VM should be available as an environment in PortainerCC.
+In addition to that, the portainer agent needs to be in the "coordinator" docker network. To make that happen, you have to click on the portainer agent container in the container view of your azure environment in portainer. Then scroll down  to "networks" and add the container to the "coordinator" network. After that, click on "leave network" on the right side of the "bridge" network.
 
 ## Step 5: Coordinator Build
 The next step is to build a coordinator and install it on the Azure VM. First, a signing key must be created that will later be used to sign the coordinator. To do this, click on "PortainerCC" on the left side under "Settings" and then on "SGX Signing Keys". Here you can now create a signing key.
