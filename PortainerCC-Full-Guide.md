@@ -33,15 +33,15 @@ marcely0/pcc
 
 Open https://yourserver:9443, trust the self signed certificate and set up a password / log in.
 
-The first thing we need to do is so generate a signing key under PortainerCC->SGX Signing Keys.
+The first thing we need to do is so generate a signing key under **PortainerCC->SGX Signing Keys**.
 Choose a name for your key. (We don't need to select/create any teams since we are the only user for now.)
 
-After that we hit PortainerCC->Coordinator and create a new Coordinator Image with our generated signing key. This will take some time (approx. 5 minutes)
+After that we hit **PortainerCC->Coordinator** and create a new Coordinator Image with our generated signing key. This will take some time (approx. 5 minutes)
 
 ## Set up our remote Agent
 I will use a second VM for demonstration purpose, but you can also use one VM for both (Server and Agent)
 
-In the Portainer.cc Webinterface hit Environments and click Add environment on the top right.
+In the Portainer.cc Webinterface hit **Environments** and click Add environment on the top right.
 
 We will use Docker Standalone. Start the wizard and select Agent.
 
@@ -72,29 +72,29 @@ docker network disconnect bridge portainercc_agent
 After you started the Container, add a name and set your environment address. (if you use the same machine, use the acutal ip/domain and not localhost).
 A popup should tell you it was successfull.
 
-After that hit the Home Button and select your newly created environment. You will get a new navigation menu added.
+After that hit the **Home** button and select your newly created environment. You will get a new navigation menu added to your sidebar.
 
 ## Deploy the Coordinator
 Make sure your Agent is in the coordinator network and your pccs services are up and running!
 
-Hit Coordinator and select your created coordinator image. This step can also take some time.
+Hit **Coordinator** and select your created coordinator image. This step can also take some time.
 
-Your status should be verified and the Manifest should be empty. (if the verification fails, its most likely cause of no running pccs or coordinator network)
+Your status should be verified and the Manifest should be empty. (if the verification fails, its most likely caused of no running pccs or the agent is not in the coordinator network)
 
 ## Set up encrypted Volumes
-If we look ahead into App Templates->Confidential Templates we can see that MongoDB is using two encrypted volumes, so lets set them up first.
+If we look ahead into **App Templates->Confidential Templates** we can see that MongoDB is using two encrypted volumes, so lets set them up first.
 
-Hit PortainerCC->File Encryption Keys under Settings and create two keys.
+Hit **PortainerCC->File Encryption Keys** under Settings and create two keys.
 
-After that we hit Volumes (always the agend environment selected) and create two volumes for data and logs.
-Add a new Volume and toggle the Encrypt files button. Select one key and repeat this process.
+After that we hit **Volumes** (always the agent environment selected) and create two volumes for data and logs.
+Add a new volume and toggle the Encrypt files button. Select one key and repeat this process.
 
 ## Start a confidential MongoDB container
-Lets go to App Templates->Confidential Templates and fill out the required fields.
-(Unluckily there is a Bug for now: if you want to use the preselected Volume, you have to change it once and set it back, otherwise the request is missing the value for now)
+Lets go to **App Templates->Confidential Templates** and fill out the required fields.
+**(Unluckily there is a Bug for now: if you want to use the preselected Volume, you have to change it once and set it back, otherwise the request is missing the value)**
 
-Hit Deploy service and check your Container tab afterwards.
+Hit Deploy service and check your **Container** tab afterwards.
 
-Check the log of the new created container and wait for the container to boot up until you can connect to your secure mongodb.
+Check the log of the newly created container and wait for the container to boot up until you can connect to your secure mongodb.
 
-**You just deployed your first confidential container using Portainer.cc** 🥇 
+🥇  **You just deployed your first confidential container using Portainer.cc** 🥇 
