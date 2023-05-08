@@ -97,4 +97,4 @@ Hit Deploy service and check your Container tab afterwards.
 
 Check the log of the new created container and wait for the container to boot up until you can connect to your secure mongodb.
 
-**You just deployed your first confidential container using Portainer.cc 🥇 **
+**You just deployed your first confidential container using Portainer.cc** 🥇 
