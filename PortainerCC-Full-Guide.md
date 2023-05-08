@@ -29,7 +29,7 @@ docker run -d -p 8000:8000 -p 9000:9000 -p 9443:9443 \
 marcely0/pcc
 ```
 
-Open https://<yourserver>:9443, trust the self signed certificate and set up a password / log in.
+Open https://yourserver:9443, trust the self signed certificate and set up a password / log in.
 
 The first thing we need to do is so generate a signing key under PortainerCC->SGX Signing Keys.
 Choose a name for your key. (We don't need to select/create any teams since we are the only user for now.)
