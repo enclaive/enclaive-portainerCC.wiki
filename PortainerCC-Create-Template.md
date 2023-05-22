@@ -79,3 +79,151 @@ sgx.allowed_files = [
 
 Our Gramine manifest is ready. You can check out mine [here](https://github.com/enclaive/enclaive-docker-mariadb-sgx/blob/portainercc-ready/mariadb.manifest.template).
 
+# Step 2: Add premain into image
+
+In the next step we are building our Docker image.
+I will use the existing one as a starting point and will add the following lines to add the premain.
+
+```
+#premain
+FROM ghcr.io/edgelesssys/edgelessrt-dev:latest AS marblerun
+
+RUN git clone --branch=master --depth=1 https://github.com/edgelesssys/marblerun \
+    && cd ./marblerun/ \
+    && mkdir ./build/ \
+    && cd ./build/ \
+    && cmake .. \
+    && make -j
+
+# and in the final stage copy it:
+
+COPY --from=marblerun /marblerun/build/premain-libos /premain/
+
+```
+
+I will also take the chance and update the gramine build command to use Docker secrets. And we also need to set up the PCCS URLs.
+
+```
+RUN --mount=type=secret,id=signingkey gramine-manifest -Darch_libdir=/lib/x86_64-linux-gnu mariadb.manifest.template mariadb.manifest \
+    && gramine-sgx-sign --key "/run/secrets/signingkey" --manifest mariadb.manifest --output mariadb.manifest.sgx \
+    && gramine-sgx-get-token -s ./mariadb.sig -o attributes \
+    && cat ./attributes \
+    && sed -i 's,https://localhost:8081/sgx/certification/v3/,https://172.17.0.1:8081/sgx/certification/v3/,g' /etc/sgx_default_qcnl.conf \
+    && sed -i 's,"use_secure_cert": true,"use_secure_cert": false,g' /etc/sgx_default_qcnl.conf 
+```
+
+We can build the image with the following command:
+
+```
+DOCKER_BUILDKIT=1 docker build --secret id=signingkey,src=/signing/enclave-key.pem --tag marcely0/pcc-mariadb-demo -f Dockerfile.marble .
+```
+
+After building, we need to retrieve the unique id (mrenclave, mrsigner) if you didnt catch them during build.
+I will just override the entrypoint of the image and get the token.
+
+```
+docker run -it --entrypoint /bin/bash --device=/dev/sgx/enclave:/dev/sgx/enclave --device=/dev/sgx/enclave:/dev/sgx_enclave --device=/dev/sgx_provision:/dev/sgx_provision marcely0/pcc-mariadb-demo
+```
+
+After that i will use the two values to lable the image to make it work with portainercc.
+(Just use a simple Dockerfile to add another layer)
+
+```
+FROM marcely0/pcc-mariadb-demo
+LABEL pcc.mrenclave=123 pcc.mrsigner=456
+```
+
+Our Image is ready to be used in portainercc.
+
+# Step 3: Define a portainercc template
+
+As described in the main wiki, you can overwrite the confidential-templates.json with your self created templates.
+
+Here you can see the one I used for the MariaDB image we just created:
+
+```
+{
+    "ImageName": "marcely0/pcc-mariadb-demo",
+    "LogoURL": "https://mariadb.com/wp-content/uploads/2019/11/mariadb-logo-vert_blue-transparent.png",
+    "TemplateName": "MariaDB-pcc",
+    "Inputs": [
+      {
+        "Label": "Username",
+        "Default": "root",
+        "Type": "SECRET",
+        "SecretName": "init",
+        "ReplacePattern": "$$$username$$$"
+      },
+      {
+        "Label": "Password",
+        "Default": "pass",
+        "Type": "SECRET",
+        "SecretName": "init",
+        "ReplacePattern": "$$$password$$$"
+      },
+      {
+        "Label": "/data",
+        "Default": "mariadb_data",
+        "Type": "VOLUME",
+        "SecretName": "mariadbDataKey"
+      },
+      {
+        "Label": "/secrets",
+        "Default": "mariadbd_secrets",
+        "Type": "VOLUME",
+        "SecretName": "mariadbSecretsKey"
+      },
+      {
+        "Label": "Port1",
+        "Default": "3306",
+        "Type": "PORT",
+        "PortContainer": "3306",
+        "PortType": "tcp"
+      }
+    ],
+    "Secrets": {
+      "init": "CREATE OR REPLACE USER $$$username$$$ IDENTIFIED BY '$$$password$$$';\n GRANT ALL PRIVILEGES ON *.* TO  $$$username$$$ ;"
+    },
+    "ManifestBoilerplate": {
+      "ManifestParameters": {
+        "Files": {
+          "/secrets/init.sql": {
+            "Data": "{{ raw .Secrets.init.Private }}",
+            "Encoding": "string",
+            "NoTemplates": false
+          },
+          "/dev/attestation/keys/mariadbd_secrets": {
+            "Data": "{{ raw .Secrets.mariadbSecretsKey.Private }}",
+            "Encoding": "string",
+            "NoTemplates": false
+          },
+          "/dev/attestation/keys/mariadbd_data": {
+            "Data": "{{ raw .Secrets.mariadbDataKey.Private }}",
+            "Encoding": "string",
+            "NoTemplates": false
+          }
+        },
+        "Argv": [
+          "/app/mariadbd",
+          "--init-file=/secrets/init.sql"
+        ]
+      },
+      "ManifestSecrets": {
+        "init": {
+          "type": "plain",
+          "UserDefined": true
+        },
+        "mariadbSecretsKey": {
+          "Type": "symmetric-key",
+          "Size": 128,
+          "UserDefined": true
+        },
+        "mariadbDataKey": {
+          "Type": "symmetric-key",
+          "Size": 128,
+          "UserDefined": true
+        }
+      }
+    }
+  }
+```
