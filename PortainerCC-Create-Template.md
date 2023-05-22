@@ -234,6 +234,7 @@ Lets dive deeper into the scheme.
 * LogoURL - Just a URL to serve an image
 * TemplateName - Visual name of the template
 * Inputs - He we will define the inputs we want the user to define in the frontend
-> * a
+> * > a
 > *  b 
+* > c
 
