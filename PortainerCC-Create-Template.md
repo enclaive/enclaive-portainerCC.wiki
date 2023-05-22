@@ -234,7 +234,16 @@ Lets dive deeper into the scheme.
 * LogoURL - Just a URL to serve an image
 * TemplateName - Visual name of the template
 * Inputs - He we will define the inputs we want the user to define in the frontend
-> * > a
-> *  b 
-* > c
+> * Label - the label of the input
+> * Default - a default value
+> * Type - for now there are 3 types available:
+> > * SECRET - used with a ReplacePattern to substitude in SecretStrings. SecretName is used to identify the secret.
+> > * VOLUME - to select a encrypted volume, whereas the SecretName is used to identify where to replace the key in the MarbleRun manifest.
+> > * PORT - where the PortContainer and PortType has to be set up to be mapped for the input.
+* Secrets - here we can define a secret string, which can hold placeholders to be replaced by user input. (see Input type SECRET)
+* ManifestBoilerPlate - this values are passed like you define them into the MarbleRun manifest.
+> * ManifestParameters - we define the Files (Encrypted Files and Keys!) and set the Argv parameters (important since we took them out of the gramine manifest!)
+> * ManifestSecrets - We need to define the Secrets the coordinator will store for us.
+
+If you want to dive deeper into the MarbleRun manifest part you can find the documentation [here](https://docs.edgeless.systems/marblerun/).
 
