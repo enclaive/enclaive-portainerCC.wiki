@@ -247,3 +247,8 @@ Lets dive deeper into the scheme.
 
 If you want to dive deeper into the MarbleRun manifest part you can find the documentation [here](https://docs.edgeless.systems/marblerun/).
 
+# Done
+
+After you mounted your templates.json you can hit the confidential template tab and will see your own portainercc templates:
+
+![image](https://github.com/enclaive/portainerCC/assets/8985026/cc7ff512-cbd2-4a3e-8856-b0a943568c29)
