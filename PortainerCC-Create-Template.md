@@ -119,6 +119,7 @@ DOCKER_BUILDKIT=1 docker build --secret id=signingkey,src=/signing/enclave-key.p
 ```
 
 After building, we need to retrieve the unique id (mrenclave, mrsigner) if you didnt catch them during build.
+In order to catch the values easier you can capture the whole build process into a log file using `&> build.log` at the end of the command from above.
 I will just override the entrypoint of the image and get the token.
 
 ```
